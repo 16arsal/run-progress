@@ -1,0 +1,11 @@
+---
+name: run-progress
+description: Track work in a local progress window with checkpoint estimates and elapsed times. Once Run Progress has run in a chat, trusted hooks start a fresh run for every subsequent prompt in that chat until tracking is turned off.
+---
+
+Use `scripts/progress.py` in this skill directory with Python 3. When the user supplies a task, set the original plan before starting substantive work.
+
+1. Reuse the helper and run ID supplied by the hook, including for ordinary prompts with no skill mention. Each new prompt in an enabled chat closes the previous popup and starts with empty checkpoints, estimates, and timers. Build the new plan from the latest task and relevant chat context. On the first explicit invocation without a hook-provided ID, run `python3 <helper> start --agent codex` in Codex or `python3 <helper> start --agent claude` in Claude Code. A manual Codex start with a chat ID also enables tracking for later hook events in that chat. If the user only enables or disables tracking, acknowledge it without planning work. See [hook setup](references/hooks.md).
+2. Break the full task into ordered checkpoints with short, specific labels, including meaningful verification. Give each checkpoint a rough duration in seconds and use `python3 <helper> plan <id> 'Inspect the issue' 'Apply the fix' 'Verify the result' --seconds 45 120 60`. Use one checkpoint for a simple task. Set an estimate to `0` when it has no useful basis. The window labels estimates and tracks actual elapsed time separately.
+3. Call `python3 <helper> advance <id> 'Exact checkpoint name'` as soon as each checkpoint finishes. Add newly discovered work with `extend <id> 'New checkpoint' --seconds 45`. If you tackle extra work before the original plan finishes, call `begin <id> 'New checkpoint'` when you switch to it, so both timers stay accurate. Use `status <id> 'Short activity'` for meaningful changes that happen within a checkpoint. Keep labels free of private content.
+4. For a run you started manually, call `finish <id>` just before giving the final answer. Use `--waiting` for user input or `--stopped` if work cannot proceed. The hook ends a hook-owned run. Continue the user's task if the progress helper is unavailable.
