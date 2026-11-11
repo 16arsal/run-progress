@@ -1,0 +1,13 @@
+{
+  "name": "run-progress",
+  "version": "1.0.0",
+  "description": "A Formula 1 qualifying-style progress window for agent runs on macOS. The agent plans sectors with time estimates; the window shows the live sector, elapsed time and pace.",
+  "author": {
+    "name": "Muhammad Arsal",
+    "url": "https://github.com/16arsal"
+  },
+  "homepage": "https://github.com/16arsal/run-progress",
+  "repository": "https://github.com/16arsal/run-progress",
+  "license": "MIT",
+  "keywords": ["progress", "timer", "macos", "formula1", "skill"]
+}

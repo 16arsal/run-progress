@@ -1,0 +1,17 @@
+{
+  "name": "16arsal",
+  "owner": {
+    "name": "Muhammad Arsal",
+    "url": "https://github.com/16arsal"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by Muhammad Arsal"
+  },
+  "plugins": [
+    {
+      "name": "run-progress",
+      "source": "./run-progress",
+      "description": "A Formula 1 qualifying-style progress window for agent runs on macOS"
+    }
+  ]
+}

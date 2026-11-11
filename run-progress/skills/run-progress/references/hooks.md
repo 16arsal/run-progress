@@ -1,6 +1,8 @@
 # Keep Run Progress on for a chat
 
-Run Progress uses local lifecycle hooks to remember the chat. Install them once after installing or upgrading the skill. It needs macOS, Python 3, and the Apple Swift compiler.
+Run Progress uses local lifecycle hooks to remember the chat. It needs macOS, Python 3, and the Apple Swift compiler.
+
+Installed as the Claude Code plugin (`run-progress@16arsal`)? The hooks come with the plugin: skip the commands below for Claude Code. Otherwise, install them once after installing or upgrading the skill.
 
 ```sh
 # Replace <skill-folder> with the installed run-progress directory.

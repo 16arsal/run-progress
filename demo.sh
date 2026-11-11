@@ -2,7 +2,7 @@
 set -eu
 
 folder=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-helper="$folder/run-progress/scripts/progress.py"
+helper="$folder/run-progress/skills/run-progress/scripts/progress.py"
 run=$(env -u CODEX_THREAD_ID -u CODEX_SESSION_ID python3 "$helper" start --agent codex)
 trap 'python3 "$helper" finish "$run" --stopped' EXIT
 trap 'exit 130' INT

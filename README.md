@@ -43,20 +43,46 @@ A run plays out with sectors coming in purple, green and yellow, two extra secto
 
 ## Install
 
-Copy the `run-progress` folder into your agent's skills folder. If a `run-progress` skill already exists there, move it aside first.
+### Claude Code (plugin, recommended)
 
-**Claude Code**
+In Claude Code, run:
 
-```sh
-mkdir -p ~/.claude/skills
-cp -R run-progress ~/.claude/skills/
+```text
+/plugin marketplace add 16arsal/run-progress
+/plugin install run-progress@16arsal
 ```
 
-**Codex**
+Or from your terminal:
+
+```sh
+claude plugin marketplace add 16arsal/run-progress
+claude plugin install run-progress@16arsal
+```
+
+The plugin includes the skill and its hooks, so there is nothing else to set up. Start a fresh chat afterwards.
+
+To update later, run `claude plugin update run-progress@16arsal`.
+
+> **Installed it by hand before?** Remove the old copy so it doesn't run twice: run `python3 ~/.claude/skills/run-progress/scripts/progress.py install-hooks claude --remove`, then delete `~/.claude/skills/run-progress`.
+
+### Codex (manual)
+
+From a clone of this repo, copy the skill folder and install its hooks:
 
 ```sh
 mkdir -p ~/.agents/skills
-cp -R run-progress ~/.agents/skills/
+cp -R run-progress/skills/run-progress ~/.agents/skills/
+python3 ~/.agents/skills/run-progress/scripts/progress.py install-hooks codex
+```
+
+In Codex desktop, review and trust the new entries in **Settings > Hooks**; in the Codex CLI, use `/hooks`. The installer keeps any other hooks you already have.
+
+### Claude Code (manual, without the plugin system)
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R run-progress/skills/run-progress ~/.claude/skills/
+python3 ~/.claude/skills/run-progress/scripts/progress.py install-hooks claude
 ```
 
 ## Use it
@@ -67,37 +93,39 @@ Send `/run-progress` in Claude Code or `$run-progress` in Codex, followed by you
 Build a small Pomodoro timer page and check the buttons work. /run-progress
 ```
 
-The agent plans its sectors, opens the window and advances it as it works.
-
-### Keep it on for a whole chat (optional)
-
-Install the hooks once, and every later prompt in a chat where you've used the skill gets its own fresh lap automatically:
-
-```sh
-python3 ~/.claude/skills/run-progress/scripts/progress.py install-hooks claude
-python3 ~/.agents/skills/run-progress/scripts/progress.py install-hooks codex
-```
-
-The installer keeps any other hooks you already have. In Codex desktop, review and trust the new entries in **Settings > Hooks**; in the Codex CLI, use `/hooks`. Then start a fresh chat.
+The agent plans its sectors, opens the window and advances it as it works. From then on, every prompt in that chat gets its own fresh lap automatically. Other chats stay off until you use the command there.
 
 - **Turn it off for a chat:** send `/run-progress off` (or `$run-progress off`) on its own.
-- **Remove the hooks:** rerun the install command with `--remove` at the end.
+- **Close the window:** use its red button; it comes back with the next prompt.
 
-More detail is in [run-progress/references/hooks.md](run-progress/references/hooks.md).
+More detail is in [hooks.md](run-progress/skills/run-progress/references/hooks.md).
 
 ## How it works
 
-- `run-progress/SKILL.md` tells the agent how to plan sectors, give estimates and report progress.
-- `run-progress/scripts/progress.py` is the helper the agent calls (`start`, `plan`, `advance`, `extend`, `begin`, `status`, `finish`). It writes each run's state as JSON.
-- `run-progress/scripts/ProgressWindow.swift` is the window. It is compiled with `swiftc` the first time it is needed and rebuilt only when the source changes.
+```text
+.claude-plugin/marketplace.json      this repo as a Claude Code plugin marketplace
+run-progress/                        the plugin
+├── .claude-plugin/plugin.json       name, version, author
+├── hooks/hooks.json                 keeps the window in step with the chat
+└── skills/run-progress/             the skill itself (what Codex users copy)
+    ├── SKILL.md                     tells the agent how to plan sectors and report progress
+    ├── references/hooks.md
+    └── scripts/
+        ├── progress.py              the helper the agent calls: start, plan, advance, extend, begin, status, finish
+        └── ProgressWindow.swift     the window, compiled with swiftc on first use
+```
 
-Everything stays on your machine. State lives in `~/Library/Application Support/Run Progress` (set `RUN_PROGRESS_DIR` to move it). Nothing is sent anywhere.
+Hooks only act in chats where you've turned Run Progress on. Everything stays on your machine. State lives in `~/Library/Application Support/Run Progress` (set `RUN_PROGRESS_DIR` to move it). Nothing is sent anywhere.
 
 ## Uninstall
 
-1. If you installed hooks, rerun the install command with `--remove`.
-2. Delete the skill folder (`~/.claude/skills/run-progress` or `~/.agents/skills/run-progress`).
-3. Optionally delete `~/Library/Application Support/Run Progress`.
+- **Plugin:** `claude plugin uninstall run-progress@16arsal`
+- **Manual install:** rerun the `install-hooks` command with `--remove`, then delete the skill folder (`~/.claude/skills/run-progress` or `~/.agents/skills/run-progress`).
+- Optionally delete `~/Library/Application Support/Run Progress`.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `./demo.sh` to see the window without an agent, and `claude plugin validate ./run-progress` to check the plugin before opening a pull request.
 
 ## Credits
 
