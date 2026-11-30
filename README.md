@@ -1,6 +1,8 @@
 # Run Progress
 
-**A qualifying lap for every agent run.** Run Progress is a skill for [Claude Code](https://claude.com/claude-code) and [Codex](https://openai.com/codex) that opens a small Formula 1-style timing window on your Mac while the agent works. The agent splits its task into sectors with time estimates. The window then shows which sector it is on, how long it has taken, and whether it is ahead of or behind the estimate.
+Follow a Claude Code or Codex run on a small macOS timing board. Each step has an estimate, a running clock and a finish time. When the agent adds work, a new sector appears on the board.
+
+[Try the demo](#try-the-demo) · [Install the skill](#install) · [Read the timing board](#reading-the-window)
 
 ![Run Progress window running a lap](docs/lap.gif)
 
