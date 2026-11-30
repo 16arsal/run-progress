@@ -127,6 +127,14 @@ Hooks only act in chats where you've turned Run Progress on. Everything stays on
 
 ## Contributing
 
+Run the state and hook tests from the repository root:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The tests use temporary sessions and a stand-in for the window. They cover overlapping writes, interrupted saves, approval timing and upgrades from older sessions.
+
 Issues and pull requests are welcome. Run `./demo.sh` to see the window without an agent, and `claude plugin validate ./run-progress` to check the plugin before opening a pull request.
 
 ## Credits
