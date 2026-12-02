@@ -163,6 +163,28 @@ def show(source, *, chat=None, window_lock=None):
     )
 
 
+def github_pr_status(repository, number):
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repository) or repository.split("/")[1] in {".", ".."}:
+        raise ValueError("Supply a GitHub repository as OWNER/REPO")
+    if number < 1:
+        raise ValueError("Supply a positive pull request number")
+    try:
+        result = subprocess.run(
+            ["gh", "api", "--hostname", "github.com", f"repos/{repository}/pulls/{number}"],
+            capture_output=True, text=True, timeout=20, check=True,
+        )
+    except FileNotFoundError:
+        raise ValueError("Install GitHub CLI (gh) to use github-pr") from None
+    except subprocess.CalledProcessError as error:
+        raise ValueError(error.stderr.strip() or "GitHub pull request lookup failed") from None
+    pull = json.loads(result.stdout)
+    if (not isinstance(pull, dict) or not isinstance(pull.get("title"), str)
+            or pull.get("state") not in ("open", "closed") or type(pull.get("merged")) is not bool):
+        raise ValueError("Unexpected GitHub pull request response")
+    state = "merged" if pull["merged"] else pull["state"]
+    return f"PR #{number} ({state}): {pull['title']}"
+
+
 def update_run(run_id, action, values):
     with locked():
         path = run_path(run_id)
@@ -440,6 +462,10 @@ def main():
             outcome.add_argument("--waiting", action="store_const", dest="state", const="waiting")
             outcome.add_argument("--stopped", action="store_const", dest="state", const="stopped")
             action.set_defaults(state="finished")
+    github_pr = actions.add_parser("github-pr", help="Show a GitHub pull request in the run status")
+    github_pr.add_argument("id")
+    github_pr.add_argument("repository", metavar="OWNER/REPO")
+    github_pr.add_argument("number", type=int)
     for name in ("hooks", "hook"):
         action = actions.add_parser(name, help="Print optional lifecycle configuration" if name == "hooks" else argparse.SUPPRESS)
         action.add_argument("agent", choices=AGENTS)
@@ -466,6 +492,12 @@ def main():
             print(build_viewer())
     elif args.action == "start":
         print(start_manual(args.agent))
+    elif args.action == "github-pr":
+        run = load(run_path(args.id))
+        if run is None:
+            raise ValueError("Unknown progress run")
+        if run["state"] in ACTIVE:
+            update_run(args.id, "status", github_pr_status(args.repository, args.number))
     elif args.action == "show":
         if not run_path(args.id).is_file():
             raise ValueError("Unknown progress run")

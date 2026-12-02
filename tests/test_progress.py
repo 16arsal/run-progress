@@ -61,6 +61,32 @@ class RunProgressTests(unittest.TestCase):
     def state(self, run_id):
         return json.loads((self.root / (run_id + ".json")).read_text())
 
+    def test_github_pr_status_uses_requested_repository_and_handles_errors(self):
+        run_id = self.start()
+        gh = self.root / "gh"
+        gh.write_text("""#!/bin/sh
+[ "$*" = "api --hostname github.com repos/example/project/pulls/12" ] || exit 2
+if [ "$GH_STUB_RESPONSE" = error ]; then
+    echo "Pull request unavailable" >&2
+    exit 1
+fi
+echo "$GH_STUB_RESPONSE"
+""")
+        gh.chmod(0o755)
+        with patch.dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"]):
+            for state, merged, expected in (("open", False, "open"), ("closed", False, "closed"),
+                                            ("closed", True, "merged")):
+                response = json.dumps(dict(title="Fix timer", state=state, merged=merged))
+                with patch.dict(os.environ, GH_STUB_RESPONSE=response):
+                    self.cli("github-pr", run_id, "example/project", "12")
+                self.assertEqual(self.state(run_id)["note"], f"PR #12 ({expected}): Fix timer")
+            before = self.state(run_id)
+            with patch.dict(os.environ, GH_STUB_RESPONSE="error"):
+                result = self.cli("github-pr", run_id, "example/project", "12", check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Pull request unavailable", result.stderr)
+            self.assertEqual(self.state(run_id), before)
+
     def test_duplicate_prompt_and_late_stop_do_not_replace_the_current_run(self):
         first = self.start()
         self.cli("plan", first, "Build")

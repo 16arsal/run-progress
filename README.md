@@ -102,6 +102,16 @@ The agent plans its sectors, opens the window and advances it as it works. From 
 
 More detail is in [hooks.md](run-progress/skills/run-progress/references/hooks.md).
 
+### Show a GitHub pull request in the window
+
+With GitHub CLI (`gh`) installed and signed in, use the ID printed by `progress.py start` to show a pull request in an active run. From the repository checkout, run:
+
+```sh
+python3 run-progress/skills/run-progress/scripts/progress.py github-pr "$RUN_ID" 16arsal/run-progress 3
+```
+
+Set `RUN_ID` to your run ID first. The command reads the pull request once from GitHub.com and displays its number, state (open, closed, or merged), and title. Run it again to refresh.
+
 ### Remove manually installed hooks
 
 Run the command for your agent before removing the copied skill folder.
@@ -131,7 +141,7 @@ run-progress/                        the plugin
         └── ProgressWindow.swift     the window, compiled with swiftc on first use
 ```
 
-Hooks only act in chats where you've turned Run Progress on. Everything stays on your machine. State lives in `~/Library/Application Support/Run Progress` (set `RUN_PROGRESS_DIR` to move it). Nothing is sent anywhere.
+Hooks only act in chats where you've turned Run Progress on. Run state stays on your machine. It lives in `~/Library/Application Support/Run Progress` (set `RUN_PROGRESS_DIR` to move it). Only the optional `github-pr` command contacts GitHub, using the supplied repository and pull request number.
 
 ## Uninstall
 
