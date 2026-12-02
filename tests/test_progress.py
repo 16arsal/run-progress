@@ -144,6 +144,22 @@ class RunProgressTests(unittest.TestCase):
             progress.update_run(run_id, "advance", SimpleNamespace(step="Review"))
         self.assertAlmostEqual(self.state(run_id)["checkpoint_durations"]["Review"], 5)
 
+    def test_uninstall_without_hooks_leaves_agent_configuration_alone(self):
+        for agent, variable, filename in (("codex", "CODEX_HOME", "hooks.json"),
+                                          ("claude", "CLAUDE_CONFIG_DIR", "settings.json")):
+            with self.subTest(agent=agent):
+                config_dir = self.root / agent
+                config = config_dir / filename
+                with patch.dict(os.environ, {variable: str(config_dir)}):
+                    self.cli("install-hooks", agent, "--remove")
+                    self.assertFalse(config_dir.exists())
+
+                    config_dir.mkdir()
+                    original = b'{ "unrelated_setting": true }\n'
+                    config.write_bytes(original)
+                    self.cli("install-hooks", agent, "--remove")
+                    self.assertEqual(config.read_bytes(), original)
+
     def test_failed_atomic_replacement_preserves_the_previous_state(self):
         run_id = self.start()
         path = self.root / (run_id + ".json")
