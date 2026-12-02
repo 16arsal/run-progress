@@ -102,6 +102,20 @@ The agent plans its sectors, opens the window and advances it as it works. From 
 
 More detail is in [hooks.md](run-progress/skills/run-progress/references/hooks.md).
 
+### Remove manually installed hooks
+
+Run the command for your agent before removing the copied skill folder.
+
+```sh
+# Codex
+python3 ~/.agents/skills/run-progress/scripts/progress.py install-hooks codex --remove
+
+# Claude Code
+python3 ~/.claude/skills/run-progress/scripts/progress.py install-hooks claude --remove
+```
+
+These commands remove the manually installed Run Progress hooks and keep your other hooks. For the Claude Code plugin, use `claude plugin uninstall run-progress@16arsal`.
+
 ## How it works
 
 ```text
