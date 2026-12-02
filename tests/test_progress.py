@@ -1,6 +1,7 @@
 """Regression tests for Run Progress's local state and agent hooks."""
 
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import json
 import multiprocessing
 import os
@@ -143,6 +144,22 @@ class RunProgressTests(unittest.TestCase):
         with patch.object(progress.time, "time", return_value=start + 15):
             progress.update_run(run_id, "advance", SimpleNamespace(step="Review"))
         self.assertAlmostEqual(self.state(run_id)["checkpoint_durations"]["Review"], 5)
+
+    def test_manual_show_locks_the_viewer_build(self):
+        run_id = self.start()
+
+        def check_build_lock():
+            with (self.root / "state.lock").open("a") as lock_file:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+        with (patch.object(sys, "argv", ["progress.py", "show", run_id]),
+              patch.object(progress, "build_viewer", side_effect=check_build_lock) as build,
+              patch.object(progress, "show") as show):
+            progress.main()
+
+        build.assert_called_once_with()
+        show.assert_called_once_with(progress.run_path(run_id))
 
     def test_uninstall_without_hooks_leaves_agent_configuration_alone(self):
         for agent, variable, filename in (("codex", "CODEX_HOME", "hooks.json"),

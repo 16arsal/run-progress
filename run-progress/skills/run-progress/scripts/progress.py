@@ -149,8 +149,8 @@ def build_viewer():
     return binary
 
 
-def show(source, build=False, *, chat=None, window_lock=None):
-    binary = build_viewer() if build else ROOT / "ProgressWindow"
+def show(source, *, chat=None, window_lock=None):
+    binary = ROOT / "ProgressWindow"
     if not binary.is_file():
         raise ValueError("Prepare the window with 'prepare' before enabling hooks")
     command = [str(binary), str(source)]
@@ -469,7 +469,9 @@ def main():
     elif args.action == "show":
         if not run_path(args.id).is_file():
             raise ValueError("Unknown progress run")
-        show(run_path(args.id), build=True)
+        with locked():
+            build_viewer()
+        show(run_path(args.id))
     else:
         value = {"status": "label", "finish": "state"}.get(args.action)
         update_run(args.id, args.action, getattr(args, value) if value else args)
