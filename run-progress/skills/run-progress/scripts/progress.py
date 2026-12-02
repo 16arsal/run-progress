@@ -273,7 +273,10 @@ def install_hooks(agent, remove):
                 and args[1].endswith("/run-progress/scripts/progress.py"))
 
     with locked():
-        data = load(config) or {}
+        original = load(config)
+        if remove and (not original or "hooks" not in original):
+            return config
+        data = original or {}
         hooks = data.setdefault("hooks", {})
         added = {} if remove else hook_config(agent)["hooks"]
         for event in EVENTS[agent]:
@@ -289,8 +292,8 @@ def install_hooks(agent, remove):
                 hooks.pop(event, None)
         if not remove:
             build_viewer()
-        config.parent.mkdir(parents=True, exist_ok=True)
         if data != load(config):
+            config.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(config, data, indent=2)
     return config
 
