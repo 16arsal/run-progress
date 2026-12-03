@@ -110,7 +110,7 @@ With GitHub CLI (`gh`) installed and signed in, use the ID printed by `progress.
 python3 run-progress/skills/run-progress/scripts/progress.py github-pr "$RUN_ID" 16arsal/run-progress 3
 ```
 
-Set `RUN_ID` to your run ID first. The command reads the pull request once from GitHub.com and displays its number, state (open, closed, or merged), and title. Run it again to refresh.
+Set `RUN_ID` to your run ID first. The command reads the pull request once from GitHub.com and displays its number, state (draft, open, closed, or merged), and title. Run it again to refresh.
 
 ### Remove manually installed hooks
 

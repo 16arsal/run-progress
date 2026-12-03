@@ -182,6 +182,8 @@ def github_pr_status(repository, number):
             or pull.get("state") not in ("open", "closed") or type(pull.get("merged")) is not bool):
         raise ValueError("Unexpected GitHub pull request response")
     state = "merged" if pull["merged"] else pull["state"]
+    if state == "open" and pull.get("draft") is True:
+        state = "draft"
     return f"PR #{number} ({state}): {pull['title']}"
 
 
