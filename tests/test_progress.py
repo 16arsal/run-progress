@@ -74,9 +74,15 @@ echo "$GH_STUB_RESPONSE"
 """)
         gh.chmod(0o755)
         with patch.dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"]):
-            for state, merged, expected in (("open", False, "open"), ("closed", False, "closed"),
-                                            ("closed", True, "merged")):
-                response = json.dumps(dict(title="Fix timer", state=state, merged=merged))
+            for state, merged, draft, expected in (
+                ("open", False, False, "open"),
+                ("closed", False, False, "closed"),
+                ("closed", True, False, "merged"),
+                ("open", False, True, "draft"),
+            ):
+                response = json.dumps(
+                    dict(title="Fix timer", state=state, merged=merged, draft=draft)
+                )
                 with patch.dict(os.environ, GH_STUB_RESPONSE=response):
                     self.cli("github-pr", run_id, "example/project", "12")
                 self.assertEqual(self.state(run_id)["note"], f"PR #12 ({expected}): Fix timer")
